@@ -1,38 +1,185 @@
 ---
-title: "Exercício 8"
-format: html
+title: "Exercício 8 — Visualização de Dados"
+author: "Mayllon"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    theme: cosmo
 editor: visual
 ---
 
-## Quarto
+Usar o ggplot para uns gráficos legais
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
-
-## Running Code
-
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+## Preparando os dados
 
 ```{r}
-6+7
+#| message: false
+#| warning: false
+
+library(ggplot2)
+
+# Conjunto de dados disponível no R
+dados <- mtcars
+
+# Transformando algumas variáveis em categorias
+dados$cyl <- factor(dados$cyl)
+dados$gear <- factor(dados$gear)
+
+head(dados)
 ```
 
-teste
+## 1. Histograma
+
+O histograma permite visualizar a distribuição de uma variável numérica.
 
 ```{r}
-1 + 1
+ggplot(dados, aes(x = mpg)) +
+  geom_histogram(
+    bins = 10,
+    fill = "steelblue",
+    color = "white"
+  ) +
+  labs(
+    title = "Distribuição do consumo de combustível",
+    subtitle = "Milhas por galão (MPG)",
+    x = "MPG",
+    y = "Frequência"
+  ) +
+  theme_minimal()
 ```
 
-You can add options to executable code like this
+## 2. Gráfico de densidade
+
+O gráfico de densidade apresenta uma versão suavizada da distribuição.
 
 ```{r}
-#| echo: false
-2 * 2
+ggplot(dados, aes(x = mpg)) +
+  geom_density(
+    fill = "skyblue",
+    alpha = 0.6
+  ) +
+  labs(
+    title = "Densidade do consumo de combustível",
+    x = "MPG",
+    y = "Densidade"
+  ) +
+  theme_minimal()
 ```
 
-The `echo: false` option disables the printing of code (only output is displayed).
+## 3. Boxplot
 
-testing making a plot
+O boxplot permite comparar a distribuição de uma variável entre grupos.
 
 ```{r}
-plot(1,1)
+ggplot(dados, aes(x = cyl, y = mpg, fill = cyl)) +
+  geom_boxplot() +
+  labs(
+    title = "Consumo de combustível por número de cilindros",
+    x = "Número de cilindros",
+    y = "MPG"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
 ```
+
+## 4. Gráfico de dispersão
+
+O gráfico de dispersão permite investigar a relação entre duas variáveis numéricas.
+
+```{r}
+ggplot(dados, aes(x = wt, y = mpg)) +
+  geom_point(
+    color = "darkorange",
+    size = 3,
+    alpha = 0.8
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = TRUE
+  ) +
+  labs(
+    title = "Peso do veículo e consumo de combustível",
+    x = "Peso (1000 libras)",
+    y = "MPG"
+  ) +
+  theme_minimal()
+```
+
+## 5. Gráfico de barras
+
+Podemos utilizar gráficos de barras para comparar a quantidade de observações em diferentes categorias.
+
+```{r}
+ggplot(dados, aes(x = cyl, fill = cyl)) +
+  geom_bar() +
+  labs(
+    title = "Quantidade de veículos por cilindros",
+    x = "Número de cilindros",
+    y = "Número de veículos"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+## 6. Gráfico de violino
+
+O gráfico de violino combina características do boxplot com a distribuição de densidade.
+
+```{r}
+ggplot(dados, aes(x = cyl, y = mpg, fill = cyl)) +
+  geom_violin(alpha = 0.6) +
+  geom_boxplot(width = 0.15, fill = "white") +
+  labs(
+    title = "Distribuição do consumo por cilindros",
+    x = "Número de cilindros",
+    y = "MPG"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+## 7. Facetas
+
+Podemos dividir um gráfico em vários painéis para comparar diferentes grupos simultaneamente.
+
+```{r}
+ggplot(dados, aes(x = wt, y = mpg)) +
+  geom_point(
+    color = "steelblue",
+    size = 2
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = FALSE
+  ) +
+  facet_wrap(~ cyl) +
+  labs(
+    title = "Relação entre peso e consumo",
+    subtitle = "Separado pelo número de cilindros",
+    x = "Peso (1000 libras)",
+    y = "MPG"
+  ) +
+  theme_minimal()
+```
+
+## 8. Matriz de correlação
+
+A correlação permite investigar relações lineares entre diferentes variáveis numéricas.
+
+```{r}
+correlacoes <- cor(mtcars)
+
+corrplot::corrplot(
+  correlacoes,
+  method = "color",
+  type = "upper",
+  addCoef.col = "black",
+  tl.col = "black",
+  tl.srt = 45
+)
+```
+
+
+Gostei muito dessa ferramenta, vai ser bem útil
